@@ -1,0 +1,547 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tạo Poster TikTok</title>
+    <style>
+        body { font-family: Arial, sans-serif; background-color: #f0f0f0; padding: 20px; }
+        #poster { border: 1px solid #ccc; background-color: #fff; display: block; margin: 20px auto; }
+        .input-group { margin-bottom: 20px; }
+        label { display: block; margin-bottom: 5px; font-weight: bold; }
+        textarea { width: 100%; height: 150px; padding: 10px; font-size: 16px; }
+        .size-controls { display: flex; align-items: center; gap: 10px; }
+        .size-controls button { padding: 5px 10px; font-size: 18px; }
+        .size-controls span { font-size: 16px; }
+        #createBtn, #downloadBtn { padding: 10px 20px; font-size: 16px; margin-right: 10px; }
+        #downloadBtn { display: none; }
+    </style>
+</head>
+<body>
+    <h1>Tạo Poster TikTok</h1>
+    
+    <div class="input-group">
+        <label for="mainText">MAIN_TEXT (Nội dung chính, hỗ trợ xuống dòng):</label>
+        <textarea id="mainText">在中华文明的灿烂星河中，
+唐诗无疑是最耀眼的一座星座。
+它不仅仅是一种文学形式，
+更是盛唐气象的艺术结晶。
+《一百个心理实验》</textarea>
+    </div>
+    
+    <div class="input-group">
+        <label for="dictionary">DICTIONARY (Định dạng JSON):</label>
+        <textarea id="dictionary">{
+    "中华文明": "Văn minh\nTrung Hoa",
+    "灿烂星河": "Dải ngân hà\nrực rỡ",
+    "唐诗": "Thơ Đường",
+    "无疑": "Không nghi\nngờ gì",
+    "耀眼": "Sáng chói",
+    "星座": "Chòm sao"
+}</textarea>
+    </div>
+    
+    <div class="input-group">
+        <label>Khoảng cách dòng MAIN_TEXT (line height):</label>
+        <div class="size-controls">
+            <button onclick="changeLineHeight(-10)">-</button>
+            <span id="lineHeightDisplay">120</span>
+            <button onclick="changeLineHeight(10)">+</button>
+        </div>
+    </div>
+    
+    <div class="input-group">
+        <label>Khoảng cách giữa bản dịch và chữ chính (translationYOffset):</label>
+        <div class="size-controls">
+            <button onclick="changeTranslationOffset(-5)">-</button>
+            <span id="translationOffsetDisplay">40</span>
+            <button onclick="changeTranslationOffset(5)">+</button>
+        </div>
+    </div>
+    
+    <div class="input-group">
+        <label>Kích thước chữ MAIN_TEXT:</label>
+        <div class="size-controls">
+            <button onclick="changeSize('main', -2)">-</button>
+            <span id="mainSizeDisplay">48</span>
+            <button onclick="changeSize('main', 2)">+</button>
+        </div>
+    </div>
+    
+    <div class="input-group">
+        <label>Kích thước chữ DICTIONARY (bản dịch):</label>
+        <div class="size-controls">
+            <button onclick="changeSize('dict', -2)">-</button>
+            <span id="dictSizeDisplay">20</span>
+            <button onclick="changeSize('dict', 2)">+</button>
+        </div>
+    </div>
+    
+    <button id="createBtn" onclick="drawPoster()">TẠO</button>
+    <button id="downloadBtn" onclick="downloadImage()">TẢI</button>
+    
+    <canvas id="poster" width="1080" height="1920"></canvas>
+
+    <script>
+        // Cấu hình
+        const CONFIG = {
+            width: 1080,
+            height: 1920,
+            bgColor: "#444444",
+
+            overlay: {
+                enabled: true,
+                color: "#e69138",
+                borderColor: "#e69138",
+                borderWidth: 3,
+                borderRadius: 0,
+                width: 1080,
+                height: 1350,
+                x: 0,
+                y: 120,
+                center: true,
+                margin: 40,
+            },
+
+            avatar: {
+                enabled: true,
+                path: "anhdaidien.jpg",
+                size: 120,
+                x: 180,
+                y: 250,
+                borderRadius: 60,
+                borderColor: "#ffffff",
+                borderWidth: 5,
+            },
+
+            title: {
+                text: "XiDeYueNanYu",
+                font: "Microsoft YaHei",
+                size: 35,
+                color: "#ffffff",
+                x: 380,
+                y: 220,
+                align: "center",
+            },
+
+            dateBox: {
+                font: "Arial",
+                size: 30,
+                color: "#999999",
+                bgColor: "rgba(40,50,90,0)",
+                borderColor: "#000000",
+                borderWidth: 3,
+                borderRadius: 0,
+                padding: 2,
+                x: 320,
+                y: 270,
+            },
+
+            timeBox: {
+                font: "Arial",
+                size: 30,
+                color: "#999999",
+                bgColor: "rgba(40,50,90,0.0)",
+                borderColor: "#000000",
+                borderWidth: 3,
+                borderRadius: 20,
+                padding: 20,
+                x: 180,
+                y: 1300,
+            },
+
+            contentBox: {
+                x: 70,
+                y: 150,
+                width: 940,
+                height: 1250,
+                bgColor: "#000000",
+                borderColor: "#000000",
+                borderWidth: 4,
+                borderRadius: 80,
+                padding: 40,
+                textPaddingTop: 200,
+                textColor: "#f0f8ff",
+                fontChinese: "Microsoft YaHei",
+                fontSizeChinese: 48,
+                lineHeightChinese: 120,
+
+                dictColor: "#ffcc66",
+                dictHighlightBg: "rgba(80,100,180,0)",
+                dictHighlightPadding: 3,
+                dictHighlightYOffset: 25,
+
+                translationColor: "#ffe680",
+                translationBg: "rgba(0,0,0,0)",
+                translationPadding: 3,
+                translationYOffset: 40,           // ← giá trị này sẽ thay đổi
+                translationSize: 20,
+            },
+        };
+
+        // Khởi tạo hiển thị ban đầu
+        document.getElementById('mainSizeDisplay').textContent = CONFIG.contentBox.fontSizeChinese;
+        document.getElementById('dictSizeDisplay').textContent = CONFIG.contentBox.translationSize;
+        document.getElementById('lineHeightDisplay').textContent = CONFIG.contentBox.lineHeightChinese;
+        document.getElementById('translationOffsetDisplay').textContent = CONFIG.contentBox.translationYOffset;
+
+        // Hàm thay đổi kích thước chữ
+        function changeSize(type, delta) {
+            if (type === 'main') {
+                CONFIG.contentBox.fontSizeChinese = Math.max(10, CONFIG.contentBox.fontSizeChinese + delta);
+                document.getElementById('mainSizeDisplay').textContent = CONFIG.contentBox.fontSizeChinese;
+            } else if (type === 'dict') {
+                CONFIG.contentBox.translationSize = Math.max(8, CONFIG.contentBox.translationSize + delta);
+                document.getElementById('dictSizeDisplay').textContent = CONFIG.contentBox.translationSize;
+            }
+        }
+
+        // Hàm thay đổi khoảng cách dòng (line height)
+        function changeLineHeight(delta) {
+            CONFIG.contentBox.lineHeightChinese = Math.max(40, CONFIG.contentBox.lineHeightChinese + delta);
+            document.getElementById('lineHeightDisplay').textContent = CONFIG.contentBox.lineHeightChinese;
+        }
+
+        // Hàm thay đổi khoảng cách bản dịch - chữ chính
+        function changeTranslationOffset(delta) {
+            CONFIG.contentBox.translationYOffset = Math.max(0, CONFIG.contentBox.translationYOffset + delta);
+            document.getElementById('translationOffsetDisplay').textContent = CONFIG.contentBox.translationYOffset;
+        }
+
+        // Hàm vẽ poster
+        async function drawPoster() {
+            const canvas = document.getElementById('poster');
+            const ctx = canvas.getContext('2d');
+
+            const MAIN_TEXT = document.getElementById('mainText').value;
+            let DICTIONARY;
+            try {
+                DICTIONARY = JSON.parse(document.getElementById('dictionary').value);
+            } catch (e) {
+                alert('DICTIONARY phải là JSON hợp lệ!');
+                return;
+            }
+
+            // 1. Nền chính
+            ctx.fillStyle = CONFIG.bgColor;
+            ctx.fillRect(0, 0, CONFIG.width, CONFIG.height);
+
+            // 2. Overlay
+            if (CONFIG.overlay.enabled) {
+                let overlayX, overlayY, overlayW, overlayH;
+
+                if (CONFIG.overlay.width !== null && CONFIG.overlay.height !== null) {
+                    overlayW = CONFIG.overlay.width;
+                    overlayH = CONFIG.overlay.height;
+                } else {
+                    const margin = CONFIG.overlay.margin;
+                    overlayW = CONFIG.width - margin * 2;
+                    overlayH = CONFIG.height - margin * 2;
+                }
+
+                if (CONFIG.overlay.center && CONFIG.overlay.x === null && CONFIG.overlay.y === null) {
+                    overlayX = (CONFIG.width - overlayW) / 2;
+                    overlayY = (CONFIG.height - overlayH) / 2;
+                } else {
+                    overlayX = CONFIG.overlay.x !== null ? CONFIG.overlay.x : 0;
+                    overlayY = CONFIG.overlay.y !== null ? CONFIG.overlay.y : 0;
+                }
+
+                ctx.fillStyle = CONFIG.overlay.color;
+                ctx.beginPath();
+                ctx.roundRect(overlayX, overlayY, overlayW, overlayH, CONFIG.overlay.borderRadius);
+                ctx.fill();
+
+                ctx.strokeStyle = CONFIG.overlay.borderColor;
+                ctx.lineWidth = CONFIG.overlay.borderWidth;
+                ctx.beginPath();
+                ctx.roundRect(overlayX, overlayY, overlayW, overlayH, CONFIG.overlay.borderRadius);
+                ctx.stroke();
+            }
+
+            // 3. Khung nội dung
+            ctx.save();
+
+            ctx.fillStyle = CONFIG.contentBox.bgColor;
+            ctx.beginPath();
+            ctx.roundRect(
+                CONFIG.contentBox.x,
+                CONFIG.contentBox.y,
+                CONFIG.contentBox.width,
+                CONFIG.contentBox.height,
+                CONFIG.contentBox.borderRadius
+            );
+            ctx.fill();
+
+            ctx.strokeStyle = CONFIG.contentBox.borderColor;
+            ctx.lineWidth = CONFIG.contentBox.borderWidth;
+            ctx.beginPath();
+            ctx.roundRect(
+                CONFIG.contentBox.x,
+                CONFIG.contentBox.y,
+                CONFIG.contentBox.width,
+                CONFIG.contentBox.height,
+                CONFIG.contentBox.borderRadius
+            );
+            ctx.stroke();
+
+            ctx.beginPath();
+            ctx.roundRect(
+                CONFIG.contentBox.x,
+                CONFIG.contentBox.y,
+                CONFIG.contentBox.width,
+                CONFIG.contentBox.height,
+                CONFIG.contentBox.borderRadius
+            );
+            ctx.clip();
+
+            // Pre-layout
+            const maxW = CONFIG.contentBox.width - CONFIG.contentBox.padding * 2;
+            let cursorY = CONFIG.contentBox.y + CONFIG.contentBox.textPaddingTop + CONFIG.contentBox.fontSizeChinese;
+            const lines = [];
+            let currentLineTokens = [];
+            let currentLineWidth = 0;
+
+            ctx.font = `${CONFIG.contentBox.fontSizeChinese}px ${CONFIG.contentBox.fontChinese}`;
+
+            const paragraphs = MAIN_TEXT.split('\n');
+
+            for (let paragraph of paragraphs) {
+                let remaining = paragraph.trim();
+
+                while (remaining.length > 0) {
+                    let tokenText = remaining[0];
+                    let tokenWidth = ctx.measureText(tokenText).width;
+                    let isDict = false;
+                    let dictTrans = "";
+
+                    for (const dictWord in DICTIONARY) {
+                        if (remaining.startsWith(dictWord)) {
+                            tokenText = dictWord;
+                            tokenWidth = ctx.measureText(tokenText).width;
+                            isDict = true;
+                            dictTrans = DICTIONARY[dictWord];
+                            break;
+                        }
+                    }
+
+                    if (currentLineWidth + tokenWidth > maxW && currentLineTokens.length > 0) {
+                        lines.push({
+                            tokens: currentLineTokens,
+                            y: cursorY - CONFIG.contentBox.y - CONFIG.contentBox.textPaddingTop
+                        });
+                        cursorY += CONFIG.contentBox.lineHeightChinese;
+                        currentLineTokens = [];
+                        currentLineWidth = 0;
+
+                        if (cursorY > CONFIG.contentBox.y + CONFIG.contentBox.height - CONFIG.contentBox.padding * 2) {
+                            break;
+                        }
+                    }
+
+                    currentLineTokens.push({
+                        text: tokenText,
+                        width: tokenWidth,
+                        isDict,
+                        trans: dictTrans
+                    });
+                    currentLineWidth += tokenWidth;
+
+                    remaining = remaining.slice(tokenText.length);
+                }
+
+                if (currentLineTokens.length > 0) {
+                    lines.push({
+                        tokens: currentLineTokens,
+                        y: cursorY - CONFIG.contentBox.y - CONFIG.contentBox.textPaddingTop
+                    });
+                    cursorY += CONFIG.contentBox.lineHeightChinese;
+                    currentLineTokens = [];
+                    currentLineWidth = 0;
+                }
+            }
+
+            // Vẽ text
+            lines.forEach(line => {
+                let x = CONFIG.contentBox.x + CONFIG.contentBox.padding;
+                const baselineY = CONFIG.contentBox.y + CONFIG.contentBox.textPaddingTop + line.y + CONFIG.contentBox.fontSizeChinese;
+
+                line.tokens.forEach(token => {
+                    if (token.isDict) {
+                        // Nền highlight
+                        ctx.fillStyle = CONFIG.contentBox.dictHighlightBg;
+                        ctx.fillRect(
+                            x - CONFIG.contentBox.dictHighlightPadding,
+                            baselineY - CONFIG.contentBox.fontSizeChinese + CONFIG.contentBox.dictHighlightYOffset,
+                            token.width + CONFIG.contentBox.dictHighlightPadding * 2,
+                            CONFIG.contentBox.fontSizeChinese + CONFIG.contentBox.dictHighlightPadding * 2
+                        );
+
+                        // Bản dịch (popup)
+                        ctx.font = `${CONFIG.contentBox.translationSize}px Arial`;
+                        ctx.textAlign = "center";
+
+                        const transLines = token.trans.split("\n");
+                        const lineHeight = CONFIG.contentBox.translationSize * 1.2;
+                        const textMaxWidth = Math.max(...transLines.map(l => ctx.measureText(l).width));
+                        const popupWidth = textMaxWidth + CONFIG.contentBox.translationPadding * 2;
+                        const popupHeight = transLines.length * lineHeight + CONFIG.contentBox.translationPadding * 2;
+
+                        const popupX = x + (token.width / 2);
+                        const popupTopY = baselineY - CONFIG.contentBox.fontSizeChinese - CONFIG.contentBox.translationYOffset - popupHeight / 2;
+
+                        ctx.fillStyle = CONFIG.contentBox.translationBg;
+                        ctx.fillRect(
+                            popupX - popupWidth / 2,
+                            popupTopY,
+                            popupWidth,
+                            popupHeight
+                        );
+
+                        ctx.fillStyle = CONFIG.contentBox.translationColor;
+                        transLines.forEach((tLine, idx) => {
+                            ctx.fillText(
+                                tLine,
+                                popupX,
+                                popupTopY + lineHeight * (idx + 1) - (lineHeight / 2)
+                            );
+                        });
+
+                        // Chữ chính (từ điển)
+                        ctx.font = `${CONFIG.contentBox.fontSizeChinese}px ${CONFIG.contentBox.fontChinese}`;
+                        ctx.fillStyle = CONFIG.contentBox.dictColor;
+                        ctx.textAlign = "left";
+                        ctx.fillText(token.text, x, baselineY);
+                    } else {
+                        ctx.font = `${CONFIG.contentBox.fontSizeChinese}px ${CONFIG.contentBox.fontChinese}`;
+                        ctx.fillStyle = CONFIG.contentBox.textColor;
+                        ctx.textAlign = "left";
+                        ctx.fillText(token.text, x, baselineY);
+                    }
+
+                    x += token.width;
+                });
+            });
+
+            ctx.restore();
+
+            // 4. Avatar
+            if (CONFIG.avatar.enabled) {
+                try {
+                    const img = new Image();
+                    img.src = CONFIG.avatar.path;
+                    await new Promise((resolve, reject) => {
+                        img.onload = resolve;
+                        img.onerror = reject;
+                    });
+
+                    const centerX = CONFIG.avatar.x;
+                    const centerY = CONFIG.avatar.y;
+                    const radius = CONFIG.avatar.size / 2;
+
+                    ctx.save();
+
+                    ctx.beginPath();
+                    ctx.arc(centerX, centerY, radius + CONFIG.avatar.borderWidth / 2, 0, Math.PI * 2);
+                    ctx.lineWidth = CONFIG.avatar.borderWidth;
+                    ctx.strokeStyle = CONFIG.avatar.borderColor;
+                    ctx.stroke();
+
+                    ctx.beginPath();
+                    ctx.arc(centerX, centerY, radius, 0, Math.PI * 2);
+                    ctx.clip();
+
+                    const ratio = Math.max(CONFIG.avatar.size / img.width, CONFIG.avatar.size / img.height);
+                    const w = img.width * ratio;
+                    const h = img.height * ratio;
+                    ctx.drawImage(img, centerX - w / 2, centerY - h / 2, w, h);
+
+                    ctx.restore();
+                } catch (e) {
+                    console.warn("Không load được ảnh đại diện:", e);
+                }
+            }
+
+            // 5. Tiêu đề
+            ctx.font = `bold ${CONFIG.title.size}px ${CONFIG.title.font || "Arial"}`;
+            ctx.fillStyle = CONFIG.title.color;
+            ctx.textAlign = CONFIG.title.align || "center";
+            ctx.textBaseline = "middle";
+            ctx.fillText(CONFIG.title.text, CONFIG.title.x, CONFIG.title.y);
+
+            // 6. Ngày tháng
+            const now = new Date();
+            const day = String(now.getDate()).padStart(2, "0");
+            const month = String(now.getMonth() + 1).padStart(2, "0");
+            const dateStr = `${day}-${month}`;
+
+            ctx.font = `${CONFIG.dateBox.size}px ${CONFIG.dateBox.font}`;
+            const dateW = ctx.measureText(dateStr).width + CONFIG.dateBox.padding * 2;
+            const dateH = CONFIG.dateBox.size * 1.6 + CONFIG.dateBox.padding * 2;
+
+            ctx.fillStyle = CONFIG.dateBox.bgColor;
+            ctx.strokeStyle = CONFIG.dateBox.borderColor;
+            ctx.lineWidth = CONFIG.dateBox.borderWidth;
+            ctx.beginPath();
+            ctx.roundRect(
+                CONFIG.dateBox.x - dateW / 2,
+                CONFIG.dateBox.y - dateH / 2,
+                dateW,
+                dateH,
+                CONFIG.dateBox.borderRadius
+            );
+            ctx.fill();
+            ctx.stroke();
+
+            ctx.fillStyle = CONFIG.dateBox.color;
+            ctx.textAlign = "center";
+            ctx.textBaseline = "middle";
+            ctx.fillText(dateStr, CONFIG.dateBox.x, CONFIG.dateBox.y);
+
+            // 7. Giờ + Thứ
+            const hours = String(now.getHours()).padStart(2, "0");
+            const minutes = String(now.getMinutes()).padStart(2, "0");
+            const weekdays = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
+            const weekday = weekdays[now.getDay()];
+
+            const timeStr = `${hours}:${minutes}\n${weekday}`;
+
+            ctx.font = `${CONFIG.timeBox.size}px ${CONFIG.timeBox.font}`;
+            const timeLines = timeStr.split("\n");
+            const timeW = Math.max(...timeLines.map(l => ctx.measureText(l).width)) + CONFIG.timeBox.padding * 2;
+            const timeH = CONFIG.timeBox.size * timeLines.length * 1.4 + CONFIG.timeBox.padding * 2;
+
+            ctx.fillStyle = CONFIG.timeBox.bgColor;
+            ctx.strokeStyle = CONFIG.timeBox.borderColor;
+            ctx.lineWidth = CONFIG.timeBox.borderWidth;
+            ctx.beginPath();
+            ctx.roundRect(
+                CONFIG.timeBox.x - timeW / 2,
+                CONFIG.timeBox.y - timeH / 2,
+                timeW,
+                timeH,
+                CONFIG.timeBox.borderRadius
+            );
+            ctx.fill();
+            ctx.stroke();
+
+            ctx.fillStyle = CONFIG.timeBox.color;
+            ctx.textAlign = "center";
+            ctx.textBaseline = "middle";
+            timeLines.forEach((line, i) => {
+                ctx.fillText(line, CONFIG.timeBox.x, CONFIG.timeBox.y + (i - (timeLines.length - 1) / 2) * CONFIG.timeBox.size * 1.4);
+            });
+
+            document.getElementById('downloadBtn').style.display = 'inline-block';
+        }
+
+        function downloadImage() {
+            const canvas = document.getElementById('poster');
+            const link = document.createElement('a');
+            link.download = 'tiktok-poster.png';
+            link.href = canvas.toDataURL('image/png');
+            link.click();
+        }
+    </script>
+</body>
+</html>
