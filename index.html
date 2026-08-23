@@ -9,24 +9,47 @@
         #poster { border: 1px solid #ccc; background-color: #fff; display: block; margin: 20px auto; }
         .input-group { margin-bottom: 20px; }
         label { display: block; margin-bottom: 5px; font-weight: bold; }
-        textarea { width: 100%; height: 150px; padding: 10px; font-size: 16px; }
+        textarea { width: 100%; height: 200px; padding: 10px; font-size: 20px; }
         .size-controls { display: flex; align-items: center; gap: 10px; }
         .size-controls button { padding: 5px 10px; font-size: 18px; }
         .size-controls span { font-size: 16px; }
         #createBtn, #downloadBtn { padding: 10px 20px; font-size: 16px; margin-right: 10px; }
         #downloadBtn { display: none; }
+
+        .editor-toolbar { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; margin-bottom: 8px; }
+        .editor-toolbar button {
+            padding: 6px 12px; font-size: 14px; cursor: pointer;
+            border: 1px solid #ccc; background: #fff; border-radius: 4px;
+        }
+        .editor-toolbar button:hover { background: #eee; }
+        .editor-toolbar button.active { background: #d0e4ff; border-color: #4a90d9; }
+        .color-picker-label { display: flex; align-items: center; gap: 4px; font-size: 14px; cursor: pointer; }
+        .color-picker-label input[type=color] { width: 32px; height: 30px; border: none; padding: 0; cursor: pointer; }
+        .editor {
+            width: 100%; min-height: 450px; padding: 80px; font-size: 80px;
+            border: 1px solid #999; background: #fff; box-sizing: border-box;
+            white-space: pre-wrap; overflow-wrap: break-word;
+        }
+        .editor:focus { outline: 2px solid #4a90d9; }
     </style>
 </head>
 <body>
     <h1>Tạo Poster TikTok</h1>
     
     <div class="input-group">
-        <label for="mainText">MAIN_TEXT (Nội dung chính, hỗ trợ xuống dòng):</label>
-        <textarea id="mainText">在中华文明的灿烂星河中，
-唐诗无疑是最耀眼的一座星座。
-它不仅仅是一种文学形式，
-更是盛唐气象的艺术结晶。
-《一百个心理实验》</textarea>
+        <label for="mainText">MAIN_TEXT (Nội dung chính — bôi đen chữ để định dạng):</label>
+        <div class="editor-toolbar">
+            <button type="button" onclick="toggleFormat('bold')" title="In đậm"><b>B</b></button>
+            <button type="button" onclick="toggleFormat('underline')" title="Gạch chân"><u>U</u></button>
+            <button type="button" onclick="toggleFormat('strikeThrough')" title="Gạch ngang"><s>S</s></button>
+            <button type="button" onclick="changeSelectionFontSize(-4)" title="Chữ nhỏ hơn">A-</button>
+            <button type="button" onclick="changeSelectionFontSize(4)" title="Chữ to hơn">A+</button>
+            <label class="color-picker-label" title="Màu chữ">
+                🎨 <input type="color" id="textColorPicker" value="#f0f8ff" oninput="applyTextColor(this.value)">
+            </label>
+            <button type="button" onclick="clearFormatting()" title="Xoá định dạng đã bôi đen">Xoá định dạng</button>
+        </div>
+        <div id="mainText" class="editor" contenteditable="true">计划开越南语免费阅读群每天发线上资料，一起打卡学习，感兴趣的朋友+5<br>🎯打卡学习群<br>🛄线上资料<br>🌎XiDeYueNanYu</div>
     </div>
     
     <div class="input-group">
@@ -45,7 +68,7 @@
         <label>Khoảng cách dòng MAIN_TEXT (line height):</label>
         <div class="size-controls">
             <button onclick="changeLineHeight(-10)">-</button>
-            <span id="lineHeightDisplay">120</span>
+            <span id="lineHeightDisplay">110</span>
             <button onclick="changeLineHeight(10)">+</button>
         </div>
     </div>
@@ -54,7 +77,7 @@
         <label>Khoảng cách giữa bản dịch và chữ chính (translationYOffset):</label>
         <div class="size-controls">
             <button onclick="changeTranslationOffset(-5)">-</button>
-            <span id="translationOffsetDisplay">40</span>
+            <span id="translationOffsetDisplay">50</span>
             <button onclick="changeTranslationOffset(5)">+</button>
         </div>
     </div>
@@ -63,7 +86,7 @@
         <label>Kích thước chữ MAIN_TEXT:</label>
         <div class="size-controls">
             <button onclick="changeSize('main', -2)">-</button>
-            <span id="mainSizeDisplay">48</span>
+            <span id="mainSizeDisplay">80</span>
             <button onclick="changeSize('main', 2)">+</button>
         </div>
     </div>
@@ -87,12 +110,12 @@
         const CONFIG = {
             width: 1080,
             height: 1920,
-            bgColor: "#444444",
+            bgColor: "#45645e",
 
             overlay: {
                 enabled: true,
-                color: "#e69138",
-                borderColor: "#e69138",
+                color: "#65d4c3",
+                borderColor: "#65d4c3",
                 borderWidth: 3,
                 borderRadius: 0,
                 width: 1080,
@@ -159,14 +182,14 @@
                 borderColor: "#000000",
                 borderWidth: 4,
                 borderRadius: 80,
-                padding: 40,
-                textPaddingTop: 200,
+                padding: 50,
+                textPaddingTop: 120,
                 textColor: "#f0f8ff",
-                fontChinese: "Microsoft YaHei",
-                fontSizeChinese: 48,
-                lineHeightChinese: 120,
+                fontChinese: "'Microsoft YaHei', 'Segoe UI Emoji', 'Noto Color Emoji', 'Apple Color Emoji', sans-serif",
+                fontSizeChinese: 80,
+                lineHeightChinese: 110,
 
-                dictColor: "#ffcc66",
+                dictColor: "#5afcbf",
                 dictHighlightBg: "rgba(80,100,180,0)",
                 dictHighlightPadding: 3,
                 dictHighlightYOffset: 25,
@@ -174,10 +197,163 @@
                 translationColor: "#ffe680",
                 translationBg: "rgba(0,0,0,0)",
                 translationPadding: 3,
-                translationYOffset: 40,           // ← giá trị này sẽ thay đổi
+                translationYOffset: 50,           // ← giá trị này sẽ thay đổi
                 translationSize: 20,
             },
         };
+
+        // ==== Trình soạn thảo định dạng (bôi đen để in đậm / gạch chân / gạch ngang / đổi màu / đổi cỡ chữ) ====
+
+        function ensureBrParagraphs() {
+            // Bắt Enter tạo ra <br> thay vì <div>/<p> để việc tách dòng ổn định trên mọi trình duyệt
+            document.execCommand('defaultParagraphSeparator', false, 'br');
+        }
+
+        const mainTextEditor = document.getElementById('mainText');
+        mainTextEditor.addEventListener('focus', ensureBrParagraphs);
+        mainTextEditor.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter') {
+                e.preventDefault();
+                document.execCommand('insertLineBreak');
+            }
+        });
+        ensureBrParagraphs();
+
+        function toggleFormat(command) {
+            mainTextEditor.focus();
+            document.execCommand(command, false, null);
+        }
+
+        function applyTextColor(color) {
+            mainTextEditor.focus();
+            document.execCommand('foreColor', false, color);
+        }
+
+        function clearFormatting() {
+            mainTextEditor.focus();
+            document.execCommand('removeFormat', false, null);
+        }
+
+        function changeSelectionFontSize(delta) {
+            mainTextEditor.focus();
+            const sel = window.getSelection();
+            if (!sel.rangeCount || sel.isCollapsed) {
+                alert('Hãy bôi đen (chọn) đoạn chữ bạn muốn đổi cỡ trước khi bấm A-/A+.');
+                return;
+            }
+            const range = sel.getRangeAt(0);
+
+            let refNode = range.startContainer;
+            if (refNode.nodeType === Node.TEXT_NODE) refNode = refNode.parentElement;
+            const currentSize = parseFloat(getComputedStyle(refNode).fontSize) || CONFIG.contentBox.fontSizeChinese;
+            const newSize = Math.max(8, currentSize + delta);
+
+            const span = document.createElement('span');
+            span.style.fontSize = newSize + 'px';
+
+            try {
+                range.surroundContents(span);
+            } catch (e) {
+                // Vùng chọn trải qua nhiều thẻ -> tách nội dung ra rồi bọc lại trong span
+                const content = range.extractContents();
+                span.appendChild(content);
+                range.insertNode(span);
+            }
+
+            sel.removeAllRanges();
+            const newRange = document.createRange();
+            newRange.selectNodeContents(span);
+            sel.addRange(newRange);
+        }
+
+        // Đọc nội dung + định dạng từ trình soạn thảo, trả về danh sách các "đoạn" (paragraph),
+        // mỗi đoạn là danh sách các "run" chữ có cùng định dạng (in đậm/gạch chân/gạch ngang/màu/cỡ chữ)
+        function extractParagraphsFromEditor() {
+            const paragraphs = [[]];
+            const currentParagraph = () => paragraphs[paragraphs.length - 1];
+
+            function styleFromNode(node, inherited) {
+                const style = { ...inherited };
+                const tag = node.tagName;
+                const cs = node.style || {};
+
+                if (tag === 'B' || tag === 'STRONG') style.bold = true;
+                if (tag === 'U') style.underline = true;
+                if (tag === 'S' || tag === 'STRIKE' || tag === 'DEL') style.strike = true;
+
+                const fontWeight = cs.fontWeight;
+                if (fontWeight && (fontWeight === 'bold' || parseInt(fontWeight) >= 600)) style.bold = true;
+
+                const textDecoration = cs.textDecorationLine || cs.textDecoration;
+                if (textDecoration) {
+                    if (textDecoration.includes('underline')) style.underline = true;
+                    if (textDecoration.includes('line-through')) style.strike = true;
+                }
+
+                if (cs.color) style.color = cs.color;
+                else if (tag === 'FONT' && node.getAttribute('color')) style.color = node.getAttribute('color');
+
+                if (cs.fontSize) {
+                    const parsed = parseFloat(cs.fontSize);
+                    if (!isNaN(parsed)) style.size = parsed;
+                }
+
+                return style;
+            }
+
+            function walk(node, style) {
+                if (node.nodeType === Node.TEXT_NODE) {
+                    if (node.textContent) currentParagraph().push({ text: node.textContent, ...style });
+                    return;
+                }
+                if (node.nodeType !== Node.ELEMENT_NODE) return;
+
+                if (node.tagName === 'BR') {
+                    paragraphs.push([]);
+                    return;
+                }
+
+                const newStyle = styleFromNode(node, style);
+                const isBlock = node.tagName === 'DIV' || node.tagName === 'P';
+                if (isBlock && currentParagraph().length > 0) paragraphs.push([]);
+
+                for (const child of node.childNodes) walk(child, newStyle);
+            }
+
+            const baseStyle = {
+                bold: false,
+                underline: false,
+                strike: false,
+                color: CONFIG.contentBox.textColor,
+                size: CONFIG.contentBox.fontSizeChinese
+            };
+
+            for (const child of mainTextEditor.childNodes) walk(child, baseStyle);
+
+            return paragraphs;
+        }
+
+        function drawTextDecorations(ctx, token, x, baselineY, fontSize) {
+            if (!token.underline && !token.strike) return;
+            ctx.save();
+            ctx.strokeStyle = ctx.fillStyle;
+            ctx.lineWidth = Math.max(1, fontSize * 0.05);
+            if (token.underline) {
+                const y = baselineY + fontSize * 0.08;
+                ctx.beginPath();
+                ctx.moveTo(x, y);
+                ctx.lineTo(x + token.width, y);
+                ctx.stroke();
+            }
+            if (token.strike) {
+                const y = baselineY - fontSize * 0.3;
+                ctx.beginPath();
+                ctx.moveTo(x, y);
+                ctx.lineTo(x + token.width, y);
+                ctx.stroke();
+            }
+            ctx.restore();
+        }
 
         // Khởi tạo hiển thị ban đầu
         document.getElementById('mainSizeDisplay').textContent = CONFIG.contentBox.fontSizeChinese;
@@ -213,7 +389,7 @@
             const canvas = document.getElementById('poster');
             const ctx = canvas.getContext('2d');
 
-            const MAIN_TEXT = document.getElementById('mainText').value;
+            const mainTextParagraphs = extractParagraphsFromEditor();
             let DICTIONARY;
             try {
                 DICTIONARY = JSON.parse(document.getElementById('dictionary').value);
@@ -304,26 +480,58 @@
 
             ctx.font = `${CONFIG.contentBox.fontSizeChinese}px ${CONFIG.contentBox.fontChinese}`;
 
-            const paragraphs = MAIN_TEXT.split('\n');
+            for (let paragraphRuns of mainTextParagraphs) {
+                // Trải các "run" (đoạn chữ cùng định dạng) thành mảng từng ký tự Unicode kèm định dạng
+                // (dùng Array.from để tách đúng cả emoji, vốn chiếm 2 code unit UTF-16)
+                let charArr = [];
+                for (const run of paragraphRuns) {
+                    for (const ch of Array.from(run.text)) {
+                        charArr.push({
+                            char: ch,
+                            bold: run.bold,
+                            underline: run.underline,
+                            strike: run.strike,
+                            color: run.color,
+                            size: run.size
+                        });
+                    }
+                }
 
-            for (let paragraph of paragraphs) {
-                let remaining = paragraph.trim();
+                // Cắt khoảng trắng đầu/cuối dòng, giữ nguyên định dạng các ký tự còn lại
+                let start = 0, end = charArr.length;
+                while (start < end && /\s/.test(charArr[start].char)) start++;
+                while (end > start && /\s/.test(charArr[end - 1].char)) end--;
+                charArr = charArr.slice(start, end);
 
-                while (remaining.length > 0) {
-                    let tokenText = remaining[0];
-                    let tokenWidth = ctx.measureText(tokenText).width;
+                let idx = 0;
+                while (idx < charArr.length) {
+                    let tokenLen = 1;
+                    let tokenText = charArr[idx].char;
                     let isDict = false;
                     let dictTrans = "";
 
                     for (const dictWord in DICTIONARY) {
-                        if (remaining.startsWith(dictWord)) {
-                            tokenText = dictWord;
-                            tokenWidth = ctx.measureText(tokenText).width;
-                            isDict = true;
-                            dictTrans = DICTIONARY[dictWord];
-                            break;
+                        const dictChars = Array.from(dictWord);
+                        if (idx + dictChars.length <= charArr.length) {
+                            let matches = true;
+                            for (let k = 0; k < dictChars.length; k++) {
+                                if (charArr[idx + k].char !== dictChars[k]) { matches = false; break; }
+                            }
+                            if (matches) {
+                                tokenText = dictWord;
+                                tokenLen = dictChars.length;
+                                isDict = true;
+                                dictTrans = DICTIONARY[dictWord];
+                                break;
+                            }
                         }
                     }
+
+                    // Định dạng của token lấy theo ký tự đầu tiên của token đó
+                    const fmt = charArr[idx];
+                    const fontSize = fmt.size || CONFIG.contentBox.fontSizeChinese;
+                    ctx.font = `${fmt.bold ? 'bold ' : ''}${fontSize}px ${CONFIG.contentBox.fontChinese}`;
+                    const tokenWidth = ctx.measureText(tokenText).width;
 
                     if (currentLineWidth + tokenWidth > maxW && currentLineTokens.length > 0) {
                         lines.push({
@@ -343,11 +551,16 @@
                         text: tokenText,
                         width: tokenWidth,
                         isDict,
-                        trans: dictTrans
+                        trans: dictTrans,
+                        bold: fmt.bold,
+                        underline: fmt.underline,
+                        strike: fmt.strike,
+                        color: fmt.color,
+                        size: fontSize
                     });
                     currentLineWidth += tokenWidth;
 
-                    remaining = remaining.slice(tokenText.length);
+                    idx += tokenLen;
                 }
 
                 if (currentLineTokens.length > 0) {
@@ -408,15 +621,21 @@
                         });
 
                         // Chữ chính (từ điển)
-                        ctx.font = `${CONFIG.contentBox.fontSizeChinese}px ${CONFIG.contentBox.fontChinese}`;
-                        ctx.fillStyle = CONFIG.contentBox.dictColor;
-                        ctx.textAlign = "left";
-                        ctx.fillText(token.text, x, baselineY);
+                        {
+                            const dictFontSize = token.size || CONFIG.contentBox.fontSizeChinese;
+                            ctx.font = `${token.bold ? 'bold ' : ''}${dictFontSize}px ${CONFIG.contentBox.fontChinese}`;
+                            ctx.fillStyle = token.color || CONFIG.contentBox.dictColor;
+                            ctx.textAlign = "left";
+                            ctx.fillText(token.text, x, baselineY);
+                            drawTextDecorations(ctx, token, x, baselineY, dictFontSize);
+                        }
                     } else {
-                        ctx.font = `${CONFIG.contentBox.fontSizeChinese}px ${CONFIG.contentBox.fontChinese}`;
-                        ctx.fillStyle = CONFIG.contentBox.textColor;
+                        const fontSize = token.size || CONFIG.contentBox.fontSizeChinese;
+                        ctx.font = `${token.bold ? 'bold ' : ''}${fontSize}px ${CONFIG.contentBox.fontChinese}`;
+                        ctx.fillStyle = token.color || CONFIG.contentBox.textColor;
                         ctx.textAlign = "left";
                         ctx.fillText(token.text, x, baselineY);
+                        drawTextDecorations(ctx, token, x, baselineY, fontSize);
                     }
 
                     x += token.width;
